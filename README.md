@@ -7,6 +7,23 @@ While you work, `dsh-bk-dream` turns long conversations into short, durable exce
 
 ---
 
+## Quick Start
+
+```bash
+# 1) 安装（装完重启 dsh web，或触发一次 profile 重组）
+dsh plugin --profile web add github:nathanbk/dsh-bk-dream
+
+# 2) 确认插件已加载
+/bk_dream status
+
+# 3) 启动一次工作模式分析（扫描最近 30 个会话，报告写入 ~/.dsh/dream/reports/）
+/bk_dream analyze
+```
+
+- 自动总结不用启动：会话累计约 10k tokens 后，后台自动生成摘录（`~/.dsh/dream/sessions/`）。
+- 想立即总结当前会话：`/bk_dream summarize`。
+- 分析是低频命令，产出 3–6 条建议；建议一个周期不落实会自动否决，不重复打扰。
+
 ## 是什么
 
 DSH 会话是事件日志，长对话很快会超出上下文预算；窗口一滑走，之前做的决策、踩过的坑就找不回来了。
@@ -78,7 +95,7 @@ pnpm add link:/path/to/dsh-bk-dream
 - 卸载：`dsh plugin --profile web remove dsh-bk-dream`；
 - 数据目录 `~/.dsh/dream` 独立于 DSH，删除它不影响会话；备份它即可保留全部摘录与统计。
 
-## 快速开始
+## 命令
 
 ```
 /bk_dream                 # 等价于 /bk_dream status
