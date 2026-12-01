@@ -245,7 +245,7 @@ npm test          # = node --test tests/*.test.mjs，当前 65 个用例全绿�
 npm run test:watch
 ```
 
-测试用 `tests/fake-ctx.mjs` 手写最小 cordis context（`on`/`effect`/`commands.register`/`sessionQuery`/`llm.stream`/logger）驱动 `apply`，不需要真实 DSH。CI 在 Node 20/22/24 上跑同一套测试。
+测试用 `tests/fake-ctx.mjs` 手写最小 cordis context（`on`/`effect`/`commands.register`/`sessionQuery`/`llm.stream`/logger）驱动 `apply`，不需要真实 DSH。Node ≥ 20 即可跑。
 
 ### 目录结构
 

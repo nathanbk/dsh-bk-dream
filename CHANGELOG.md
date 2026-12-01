@@ -38,7 +38,7 @@
 ### Added — 工程与文档
 
 - **测试**：`node --test tests/*.test.mjs`，65 个用例覆盖 config/serialize/llm/storage/命令/插件装配/parser/aggregate/landing/ledger/端到端 analyze+reject。
-- **CI**：GitHub Actions，Node 20/22/24 矩阵，`npm test` + `npm pack --dry-run`。
+- **CI 配置**：GitHub Actions 工作流（Node 20/22/24 矩阵，`npm test`）随源码提供，仓库启用 Actions 后即可运行。
 - **文档**：README、CHANGELOG、[移植经验文章](docs/移植经验.md)（从 pi 扩展移植到 DSH 插件的方法与踩坑）。
 
 ### Known limitations
