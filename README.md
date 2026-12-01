@@ -3,7 +3,7 @@
 **Background session summarizer and work-pattern analyst for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).**
 While you work, `dsh-bk-dream` turns long conversations into short, durable excerpts — what you wanted, what was achieved, and what was learned — and keeps them in a local `~/.dsh/dream` directory. It never blocks a turn, never writes to the session log, and never injects anything into your conversation context.
 
-> 85 个单测、零运行时依赖、无构建步骤。全部数据保存在本机 `~/.dsh/dream`，插件自身不联网。
+> 84 个单测、零运行时依赖、无构建步骤。全部数据保存在本机 `~/.dsh/dream`，插件自身不联网。
 
 ---
 
@@ -251,7 +251,7 @@ summarizer: deepseek-official/deepseek-flash
 ## 开发
 
 ```bash
-npm test          # = node --test tests/*.test.mjs，当前 85 个用例全绿；零依赖，无需 npm install
+npm test          # = node --test tests/*.test.mjs，当前 84 个用例全绿；零依赖，无需 npm install
 npm run test:watch
 ```
 
@@ -278,7 +278,7 @@ dsh-bk-dream/
 │   └── analyze/              # 分析管线：scanner/parser/facets/aggregate/landing/
 │                             #             review/advisor/dream/report + index 编排
 ├── client.js                 # 右侧 Dream 面板（浏览器半边，手写 JS）
-├── tests/                    # node:test（85 个用例）
+├── tests/                    # node:test（84 个用例）
 ```
 
 设计约束：所有 DSH 触点集中在 `session-source.js`（会话读取/路由）、`llm.js`（模型调用）、`commands.js`（命令注册）、`summarize.js`（事件订阅）四处；`serialize.js`、`storage.js` 等纯函数/文件层不含任何 `ctx.*`，升级 DSH 时优先改前四处。

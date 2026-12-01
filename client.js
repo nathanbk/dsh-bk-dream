@@ -1273,42 +1273,6 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /**
-     * The guide-page card for this tab type. It replaces the shipped card purely
-     * to carry the Dream glyph; opening is the same `openTab` call the shipped
-     * card makes.
-     */
-    function GuideCard(props) {
-      const title = typeof props.title === 'string' && props.title.length > 0 ? props.title : 'Dream'
-      const description = typeof props.description === 'string' ? props.description : ''
-      const kind = typeof props.kind === 'string' && props.kind.length > 0 ? props.kind : KIND
-      const tabInfo = typeof props.useTabInfo === 'function' ? props.useTabInfo() : null
-      const actions = tabInfo !== null && isRecord(tabInfo.tab) ? tabInfo.tab.actions : null
-      const onOpen =
-        isRecord(actions) && typeof actions.openTab === 'function'
-          ? () => actions.openTab(KIND, { replaceTab: true })
-          : null
-      return h(
-        'button',
-        {
-          type: 'button',
-          className: 'dshbd-guide-entry',
-          'data-sidebar-right-guide-entry': kind,
-          'aria-label': description === '' ? title : `${title} ${description}`,
-          disabled: onOpen === null,
-          onClick: onOpen === null ? undefined : onOpen,
-        },
-        h('span', { className: 'dshbd-guide-icon', 'aria-hidden': 'true' }, h(MoonGlyph, { size: 22 })),
-        h(
-          'span',
-          { className: 'dshbd-guide-text' },
-          h('span', { className: 'dshbd-guide-title' }, title),
-          description === '' ? null : h('span', { className: 'dshbd-guide-desc' }, description),
-        ),
-        h('span', { className: 'dshbd-guide-cta', 'aria-hidden': 'true' }, '→'),
-      )
-    }
-
     /* ------------------------------------------------------------------ */
     /* Wiring                                                              */
     /* ------------------------------------------------------------------ */
@@ -1322,8 +1286,6 @@ window.__ModuleLoader__.load({
       const t = ctx.locale.bind(NS)
       const Body = (props) => h(DreamPanel, { ...props, t })
       const Chip = (props) => h(TabChip, { ...props, ctx })
-      const Guide = (props) => h(GuideCard, props)
-
       ctx.effect(() => ctx.locale.register(NS, DICTS), 'bk-dream: dictionaries')
 
       ctx.effect(
@@ -1363,13 +1325,6 @@ window.__ModuleLoader__.load({
         'bk-dream: tab chip',
       )
 
-      ctx.effect(
-        () =>
-          ctx.slots.inject('sidebar.right.tab.guide.entry', () =>
-            ctx.slots.register({ name: 'sidebar.right.tab.guide.entry', key: ID, locale: NS }, Guide),
-          ),
-        'bk-dream: guide card',
-      )
     }
 
     /* Offline-test seam: the pure formatters and the markdown renderer, so the

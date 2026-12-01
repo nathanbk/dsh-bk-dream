@@ -5,9 +5,8 @@
  * stand-in and a fake Client context; nothing here needs a browser or a network.
  * Coverage:
  * - the tab type and its guide entry are registered (id / kind / guide copy);
- * - `apply` fills the three seats (body, title chip, guide card) under the tab id;
+ * - `apply` fills the two seats (body, title chip) under the tab id;
  * - the panel renders its empty state with the documented hint copy;
- * - the guide card opens the tab through the Host's own tab actions;
  * - the markdown renderer emits React elements only (headings, bold, lists,
  *   code, paragraphs, links) and refuses unsafe link targets;
  * - the source carries no markup-injection sink and no Host-package imports.
@@ -25,7 +24,6 @@ const TAB_ID = 'dsh-bk-dream'
 const TAB_KIND = 'bk-dream'
 const SLOT_BODY = 'sidebar.right.pane.tab'
 const SLOT_TITLE = 'sidebar.right.pane.tab.title'
-const SLOT_GUIDE = 'sidebar.right.tab.guide.entry'
 
 /** Minimal React stand-in: elements are plain objects, effects are inert. */
 function stubReact() {
@@ -218,11 +216,11 @@ test('registers the dictionaries for the panel copy', () => {
   assert.equal(entry.entries.zh.reportEmptyHint, '在输入框运行 /bk-dream analyze 生成第一份报告')
 })
 
-test('fills exactly the three sidebar seats under the tab id', () => {
+test('fills exactly the two sidebar seats under the tab id', () => {
   const booted = boot()
   assert.deepEqual(
     booted.registrations.map((entry) => entry.entry.name).sort(),
-    [SLOT_BODY, SLOT_TITLE, SLOT_GUIDE].sort(),
+    [SLOT_BODY, SLOT_TITLE].sort(),
   )
   for (const registration of booted.registrations) {
     assert.equal(registration.entry.key, TAB_ID)
@@ -232,8 +230,8 @@ test('fills exactly the three sidebar seats under the tab id', () => {
 
 test('wraps every registration in a ctx.effect', () => {
   const booted = boot()
-  /* dictionaries + tab type + three seats */
-  assert.ok(booted.effects >= 5, `expected at least 5 effects, saw ${booted.effects}`)
+  /* dictionaries + tab type + two seats */
+  assert.ok(booted.effects >= 4, `expected at least 4 effects, saw ${booted.effects}`)
 })
 
 test('the tab body renders the status strip and the empty states', () => {
@@ -261,33 +259,6 @@ test('the title chip renders the Dream label', () => {
   const tree = expand(chip)
   assert.equal(findAll(tree, (node) => node.type === 'style').length, 1)
   assert.ok(stringsOf(tree).includes('Dream'))
-})
-
-test('the guide card opens the tab through the Host tab actions', () => {
-  const booted = boot()
-  const opened = []
-  const guide = registrationOf(booted, SLOT_GUIDE).component({
-    entryId: 'dream',
-    kind: TAB_KIND,
-    title: 'Dream 报告',
-    description: '会话总结与工作模式分析报告',
-    useTabInfo: () => ({
-      tab: {
-        actions: {
-          openTab(kind, options) {
-            opened.push([kind, options])
-          },
-        },
-      },
-    }),
-  })
-  const tree = expand(guide)
-  const button = findAll(tree, (node) => node.type === 'button')
-  assert.equal(button.length, 1)
-  assert.equal(button[0].props['data-sidebar-right-guide-entry'], TAB_KIND)
-  button[0].props.onClick()
-  assert.deepEqual(opened, [[TAB_KIND, { replaceTab: true }]])
-  assert.ok(stringsOf(tree).includes('Dream 报告'))
 })
 
 test('the source has no markup-injection sink and no Host imports', () => {
