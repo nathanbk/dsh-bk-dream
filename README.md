@@ -3,7 +3,7 @@
 **Background session summarizer and work-pattern analyst for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).**
 While you work, `dsh-bk-dream` turns long conversations into short, durable excerpts — what you wanted, what was achieved, and what was learned — and keeps them in a local `~/.dsh/dream` directory. It never blocks a turn, never writes to the session log, and never injects anything into your conversation context.
 
-> A port of the pi extension `bk-dream` to the DSH plugin model: P1 (auto-summary, commands, config, storage) and P2 (work-pattern analysis, suggestion ledger, landing-spot gating) are both implemented. 65 unit tests, zero runtime dependencies.
+> A port of the pi extension `bk-dream` to the DSH plugin model: P1 (auto-summary, commands, config, storage) and P2 (work-pattern analysis, suggestion ledger, landing-spot gating) are both implemented. 66 unit tests, zero runtime dependencies.
 
 ---
 
@@ -241,7 +241,7 @@ summarizer: deepseek-official/deepseek-flash
 ## 开发
 
 ```bash
-npm test          # = node --test tests/*.test.mjs，当前 65 个用例全绿；零依赖，无需 npm install
+npm test          # = node --test tests/*.test.mjs，当前 66 个用例全绿；零依赖，无需 npm install
 npm run test:watch
 ```
 
