@@ -16,7 +16,7 @@
 - **会话读取**：统一走 `ctx.sessionQuery.readSession/listSessions`，支持冷/热会话，由宿主处理 zstd 与迁移；子会话（`origin: subagent`）默认跳过。
 - **后台模型调用**：`ctx.llm.stream` 单次调用 + 一个结构化工具（`bk_dream_summary`）；`tool-call-delta` 优先，文本 JSON 抽取回退；单次重试、超时与卸载/会话销毁取消；用量写入 `stats.json`。
 - **模型路由**：`summarizeModel` 配置 > 会话实时 `requestHeader` > 日志中最后一条 `request/header`；无路由时跳过，不猜 provider。
-- **摘录落盘**：pi 兼容 frontmatter（`date/project/sourceTokens/sessionId/summarizer`）+ `## 输入 / ## 输出 / ## 洞察` 三段正文；文件名 `YYYY-MM-DD-HHmm-xxxxxx.md`。
+- **摘录落盘**：YAML frontmatter（`date/project/sourceTokens/sessionId/summarizer`）+ `## 输入 / ## 输出 / ## 洞察` 三段正文；文件名 `YYYY-MM-DD-HHmm-xxxxxx.md`。
 - **进度游标**：`cursors/<sessionId>.json` 记录 `{ seq, tokens, file, at }`；fork 会话继承前缀默认视为已覆盖，重启不重复总结。
 - **配置**：profile patch `config` + 可选 `~/.dsh/dream/config.json` 覆盖；手写归一化（正整数夹取、布尔校验、模型对象校验），非法值忽略并记日志；`maxFacets: 0` 可关闭 facet LLM。
 - **存储**：`tmp + rename` 原子写；坏 JSON 回默认值不抛错；文件日志 `logs/dream.log` 超过 512 KB 轮转为 `dream.log.1`。
@@ -28,7 +28,7 @@
 - **`/bk_dream analyze`**：扫描近期会话（`maxSessions`，默认 30；排除子会话与空壳），解析工具使用/错误分类/修改文件/git commit/真实 token usage/首条 prompt，生成中文报告并落盘 `reports/`。
 - **报告结构**：概览 / 关于你 / 偏见雷达 / 碰撞 / 上次建议回顾 / 建议，额外含「已否决（含默认否决）」分组与「本轮异常」降级说明。
 - **facets**：有摘录的会话直接复用 dream 摘录（零 LLM 成本）；无摘录会话可选 LLM 元数据提取，受 `maxFacets` 限制（0=禁用）。
-- **聚合与摩擦信号**：同文件反复修改 ≥3 次、短会话（<10 分钟）、工具错误分类（顺序敏感，沿用 pi 规则）、top 工具/项目/首条 prompt。
+- **聚合与摩擦信号**：同文件反复修改 ≥3 次、短会话（<10 分钟）、工具错误分类（按固定优先级顺序匹配）、top 工具/项目/首条 prompt。
 - **建议账本与默认否决**：`pending → resolved / rejected`；一个周期未落实（`persisted`/`stale`）自动转 `rejected` 终态并记录 note，不再重提；历史注入分层（活跃全文 + 终态最近 20 条一行标题）防止重复提议。
 - **`/bk_dream reject <id前缀|标题关键词> [理由]`**：无参列出可结建议；单命中置 `rejected`；多命中要求更精确。
 - **落点快照**：采集 `~/.dsh/AGENTS.md`、项目 `AGENTS.md`、用户/项目 skills 目录，写入 `landing-last.md`；下轮用「提议时快照 vs 当前现状」diff 判断建议是否已落实或冗余。
@@ -38,7 +38,6 @@
 ### Added — 工程与文档
 
 - **测试**：`node --test tests/*.test.mjs`，66 个用例覆盖 config/serialize/llm/storage/命令/插件装配/parser/aggregate/landing/ledger/端到端 analyze+reject。
-- **文档**：README、CHANGELOG、[移植经验文章](docs/移植经验.md)（从 pi 扩展移植到 DSH 插件的方法与踩坑）。
 
 ### Known limitations
 

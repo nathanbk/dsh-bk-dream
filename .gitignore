@@ -5,7 +5,4 @@ node_modules/
 coverage/
 *.tgz
 research/
-docs/可行性分析.md
-docs/开发规划.md
-docs/发布指南.md
-docs/市场提交材料.md
+docs/

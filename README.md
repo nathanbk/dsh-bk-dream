@@ -3,7 +3,7 @@
 **Background session summarizer and work-pattern analyst for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).**
 While you work, `dsh-bk-dream` turns long conversations into short, durable excerpts — what you wanted, what was achieved, and what was learned — and keeps them in a local `~/.dsh/dream` directory. It never blocks a turn, never writes to the session log, and never injects anything into your conversation context.
 
-> A port of the pi extension `bk-dream` to the DSH plugin model: P1 (auto-summary, commands, config, storage) and P2 (work-pattern analysis, suggestion ledger, landing-spot gating) are both implemented. 66 unit tests, zero runtime dependencies.
+> 66 个单测、零运行时依赖、无构建步骤。全部数据保存在本机 `~/.dsh/dream`，插件自身不联网。
 
 ---
 
@@ -11,23 +11,9 @@ While you work, `dsh-bk-dream` turns long conversations into short, durable exce
 
 DSH 会话是事件日志，长对话很快会超出上下文预算；窗口一滑走，之前做的决策、踩过的坑就找不回来了。
 
-dsh-bk-dream 在后台做一件事：**会话过阈值 → 读会话快照 → 一次独立的辅助模型调用 → 落一份三段式摘录**（`## 输入` / `## 输出` / `## 洞察`）。所有结果都在你自己的磁盘上，格式与 pi 版 `bk-dream` 的摘录兼容，方便将来迁移或合并。
+dsh-bk-dream 在后台做一件事：**会话过阈值 → 读会话快照 → 一次独立的辅助模型调用 → 落一份三段式摘录**（`## 输入` / `## 输出` / `## 洞察`）。所有结果都在你自己的磁盘上，摘录是纯 Markdown + frontmatter，便于检索、备份与迁移。
 
 在 P2 里，它还会扫描近期会话，生成工作模式报告与建议账本（`/bk_dream analyze`、`/bk_dream reject`）：报告分「概览 / 关于你 / 偏见雷达 / 碰撞 / 上次建议回顾 / 建议」，建议一个周期不落实就静默否决（`rejected` 终态，不再重提），落点快照（AGENTS.md / skills）用来判断建议是否已经落实或属于冗余。
-
-## 和 pi `bk-dream` 的关系
-
-| | pi 版 `bk-dream` | 本插件 |
-|---|---|---|
-| 宿主 | pi / supi-core | DeepSeek Harness（cordis 插件，已验证 0.2.1-rc.5） |
-| 触发 | `pi.on('turn_end' / 'agent_start')` | `ctx.on('session/event')` 筛 `turn/end`；`session/created` 补一次续接检查 |
-| 会话历史 | `sessionManager.getBranch()`（JSONL 树） | `ctx.sessionQuery.readSession()` / `listSessions()`（冷热统一，不自己解 zstd） |
-| 后台模型调用 | `agentLoop` + 多轮 tool | `ctx.llm.stream` 单次调用 + 一个结构化工具 + 文本 JSON 回退 |
-| 进度锚点 | `pi.appendEntry()` 写进会话日志 | 自有游标文件 `cursors/<sessionId>.json`（DSH 会话日志不接受未知插件事件） |
-| 命令 | `/bk-dream:status` | `/bk_dream status`（DSH 命令名只允许 `[a-z0-9_-]`） |
-| 数据目录 | `~/.pi/dream` | **独立** `~/.dsh/dream`（与 pi 存量摘录隔离） |
-
-两套 dream 数据默认**互不读写**；是否合并/导入属于后续可选能力。移植中的取舍与踩坑见 [docs/移植经验.md](docs/移植经验.md)。
 
 ## 特性
 
@@ -36,7 +22,7 @@ dsh-bk-dream 在后台做一件事：**会话过阈值 → 读会话快照 → �
 | 自动总结 | ✅ 已实现（P1） | 每轮 `turn/end` 后按内存累计估算判断阈值（默认 10,000 tokens），达阈值后后台异步总结；不 await、不阻塞回合 |
 | 手动总结 | ✅ 已实现（P1） | `/bk_dream summarize` 跳过阈值立即总结当前会话 |
 | 统计与开关 | ✅ 已实现（P1） | `/bk_dream status`、`/bk_dream on`、`/bk_dream off` |
-| 摘录落盘 | ✅ 已实现（P1） | pi 兼容 frontmatter + 三段正文，原子写入 |
+| 摘录落盘 | ✅ 已实现（P1） | YAML frontmatter + 三段正文，原子写入 |
 | 配置 | ✅ 已实现（P1） | profile patch 的 `config` + 可选 `~/.dsh/dream/config.json` 运行时覆盖；非法值被丢弃/夹取并记日志 |
 | 隐私裁剪 | ✅ 已实现（P1） | 工具结果截断、工具参数截断、reasoning 占位、非文本块忽略、跳过注入型用户消息 |
 | 工作模式分析报告 | ✅ 已实现（P2） | `/bk_dream analyze` 扫描近期会话，生成报告并落盘 `reports/`；任一 LLM 阶段失败只降级为报告里的「本轮异常」 |
@@ -174,7 +160,7 @@ rejected（/bk_dream reject 显式否决，或默认否决）→ 终态
 
 ```
 ~/.dsh/dream/
-├── sessions/YYYY-MM-DD-HHmm-xxxxxx.md   # 摘录（pi 兼容格式）
+├── sessions/YYYY-MM-DD-HHmm-xxxxxx.md   # 摘录（Markdown + frontmatter）
 ├── cursors/<sessionId>.json             # 每会话进度游标 { seq, tokens, file, at }
 ├── stats.json                           # 累计统计
 ├── config.json                          # 可选：运行时覆盖（/bk_dream on|off 写入）
@@ -223,7 +209,7 @@ summarizer: deepseek-official/deepseek-flash
 - 不把总结/报告注入对话或系统提示（后台调用不产生 turn、不进上下文）；
 - 不联网，不上传任何数据到本插件自己的服务器（模型调用走你已配置的 provider，按该 provider 的条款处理）。
 
-**注意**：阈值与 `stats.totalTokens` 按**原文**估算（含 reasoning 与未截断的工具参数）；截断只发生在序列化送模型时。因此摘录内容会比统计口径更「保守」，这是有意为之——统计口径与 pi 版保持一致，便于对比。
+**注意**：阈值与 `stats.totalTokens` 按**原文**估算（含 reasoning 与未截断的工具参数）；截断只发生在序列化送模型时。因此摘录内容会比统计口径更「保守」，这是有意为之。
 
 ## 故障排查
 
@@ -268,8 +254,6 @@ dsh-bk-dream/
 │   └── analyze/              # 分析管线：scanner/parser/facets/aggregate/landing/
 │                             #             review/advisor/dream/report + index 编排
 ├── tests/                    # node:test（66 个用例）
-├── docs/移植经验.md           # 把 pi 扩展移植成 DSH 插件的复盘
-└── .github/workflows/ci.yml
 ```
 
 设计约束：所有 DSH 触点集中在 `session-source.js`（会话读取/路由）、`llm.js`（模型调用）、`commands.js`（命令注册）、`summarize.js`（事件订阅）四处；`serialize.js`、`storage.js` 等纯函数/文件层不含任何 `ctx.*`，升级 DSH 时优先改前四处。
