@@ -1,0 +1,35 @@
+# Bundle layer for dsh-bk-dream.
+#
+# The profile's own cordis.patch.yml applies after every bundle layer, so a
+# user can override any value below with:
+#
+#   - id: bk-dream
+#     config:
+#       summarizeAfterTokens: 20000
+#
+# NOTE: a profile patch replaces this entry's whole `config` object (shallow
+# assignment, not a deep merge) — repeat every key you want to keep.
+- insert:
+    - id: bk-dream
+      name: dsh-bk-dream
+      config:
+        # ── summarizer ────────────────────────────────────────────────
+        passive: false
+        summarizeAfterTokens: 10000
+        maxChunkTokens: 30000
+        maxInputBytes: 400000
+        maxOutputTokens: 1200
+        timeoutMs: 180000
+        includeSubagents: false
+        # summarizeModel: { provider: deepseek-official, model: deepseek-flash }
+
+        # ── analysis ──────────────────────────────────────────────────
+        maxSessions: 30
+        maxFacets: 20
+        analyzePromptAfter: 30
+        # analyzeModel: { provider: deepseek-official, model: deepseek-flash }
+
+        # ── privacy / storage ─────────────────────────────────────────
+        toolResultChars: 800
+        toolArgsChars: 400
+        # dreamDir: ~/.dsh/dream

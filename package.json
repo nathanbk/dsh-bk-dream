@@ -1,0 +1,56 @@
+{
+  "name": "dsh-bk-dream",
+  "version": "0.1.0",
+  "description": "Background session summarizer and periodic work-pattern analyst for DeepSeek Harness: turns long conversations into durable dream notes, then reports on your working patterns.",
+  "type": "module",
+  "license": "MIT",
+  "private": false,
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:watch": "node --test --watch tests/*.test.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "deepseek",
+    "cordis",
+    "plugin",
+    "session",
+    "summarizer",
+    "memory",
+    "dream",
+    "insights",
+    "productivity"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nathanbk/dsh-bk-dream.git"
+  },
+  "author": "BK",
+  "bugs": {
+    "url": "https://github.com/nathanbk/dsh-bk-dream/issues"
+  },
+  "homepage": "https://github.com/nathanbk/dsh-bk-dream#readme"
+}
