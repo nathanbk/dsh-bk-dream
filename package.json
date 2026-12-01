@@ -1,6 +1,6 @@
 {
   "name": "dsh-bk-dream",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Background session summarizer and periodic work-pattern analyst for DeepSeek Harness: turns long conversations into durable dream notes, then reports on your working patterns.",
   "type": "module",
   "license": "MIT",
@@ -8,11 +8,13 @@
   "main": "./index.js",
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
     "index.js",
+    "client.js",
     "lib/",
     "cordis.patch.yml",
     "README.md",
@@ -42,6 +44,13 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
     }
   },
   "repository": {

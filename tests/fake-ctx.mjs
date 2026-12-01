@@ -34,6 +34,16 @@ export function createFakeCtx(overrides = {}) {
       effects.push(dispose)
       return dispose
     },
+    inject(deps, callback) {
+      const keys = Array.isArray(deps) ? deps : Object.keys(deps ?? {})
+      const available = keys.every((key) => ctx[key] !== undefined)
+      if (available) {
+        const child = { ...ctx }
+        const result = callback(child)
+        if (typeof result === 'function') effects.push(result)
+      }
+      return { dispose() {} }
+    },
     commands: {
       register(definition) {
         commands.push(definition)

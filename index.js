@@ -9,6 +9,7 @@
  * @module dsh-bk-dream
  */
 import { installAnalyzer } from './lib/analyze/index.js'
+import { installDreamApi } from './lib/api.js'
 import { installCommands } from './lib/commands.js'
 import { resolveConfig } from './lib/config.js'
 import { resolveDshHome } from './lib/paths.js'
@@ -40,6 +41,19 @@ export function apply(ctx, rawConfig) {
   ctx.effect(() => installSummarizer(ctx, runtime), 'bk-dream: summarizer')
   ctx.effect(() => installCommands(ctx, runtime), 'bk-dream: commands')
   ctx.effect(() => installAnalyzer(ctx, runtime), 'bk-dream: analyzer')
+  // The read-only HTTP API for the Web panel is optional: no Web host, no route.
+  ctx.inject(['webServer'], (child) => {
+    child.effect(() => {
+      try {
+        const dispose = installDreamApi(child, runtime)
+        runtime.logger.info('api: /bk-dream route registered')
+        return dispose
+      } catch (error) {
+        runtime.logger.error(`api: registration failed: ${error instanceof Error ? error.stack : String(error)}`)
+        throw error
+      }
+    }, 'bk-dream: api')
+  })
   ctx.effect(
     () => () => {
       runtime.dispose()

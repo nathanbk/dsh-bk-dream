@@ -3,7 +3,7 @@
 **Background session summarizer and work-pattern analyst for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).**
 While you work, `dsh-bk-dream` turns long conversations into short, durable excerpts — what you wanted, what was achieved, and what was learned — and keeps them in a local `~/.dsh/dream` directory. It never blocks a turn, never writes to the session log, and never injects anything into your conversation context.
 
-> 66 个单测、零运行时依赖、无构建步骤。全部数据保存在本机 `~/.dsh/dream`，插件自身不联网。
+> 85 个单测、零运行时依赖、无构建步骤。全部数据保存在本机 `~/.dsh/dream`，插件自身不联网。
 
 ---
 
@@ -16,9 +16,13 @@ dsh plugin --profile web add github:nathanbk/dsh-bk-dream
 # 2) 确认插件已加载
 /bk-dream status
 
-# 3) 启动一次工作模式分析（扫描最近 30 个会话，报告写入 ~/.dsh/dream/reports/）
+# 3) 打开右侧边栏 → 引导页里的「Dream 报告」（分析进度和报告都在这里看）
+
+# 4) 启动一次工作模式分析（扫描最近 30 个会话）
 /bk-dream analyze
 ```
+
+分析过程中右侧 **Dream** 面板会显示实时进度（阶段 + 脉冲动画 + 已耗时）；完成后报告自动出现在面板里，也可以在对话里用 `/bk-dream report` 查看全文。
 
 - 自动总结不用启动：会话累计约 10k tokens 后，后台自动生成摘录（`~/.dsh/dream/sessions/`）。
 - 想立即总结当前会话：`/bk-dream summarize`。
@@ -43,6 +47,8 @@ dsh-bk-dream 在后台做一件事：**会话过阈值 → 读会话快照 → �
 | 配置 | ✅ 已实现（P1） | profile patch 的 `config` + 可选 `~/.dsh/dream/config.json` 运行时覆盖；非法值被丢弃/夹取并记日志 |
 | 隐私裁剪 | ✅ 已实现（P1） | 工具结果截断、工具参数截断、reasoning 占位、非文本块忽略、跳过注入型用户消息 |
 | 工作模式分析报告 | ✅ 已实现（P2） | `/bk-dream analyze` 扫描近期会话，生成报告并落盘 `reports/`；任一 LLM 阶段失败只降级为报告里的「本轮异常」 |
+| 右侧 Dream 面板 | ✅ 已实现（0.2） | 侧边栏「Dream 报告」：统计、分析进度动画、报告全文阅读、报告切换、最近摘录查看；只读，数据走 `/bk-dream/api/*` |
+| 报告命令行查看 | ✅ 已实现（0.2） | `/bk-dream report [文件\|latest\|list]` 在对话里直接输出报告全文 |
 | 建议账本 / 默认否决 / reject | ✅ 已实现（P2） | 建议 `pending → resolved / rejected`；一个周期未落实自动 `rejected`（终态）且不再重提；`/bk-dream reject` 可显式否决 |
 | Web 面板 | ❌ 不在 v1 范围 | 命令输出为纯文本；长内容落盘后返回路径 |
 
@@ -101,7 +107,8 @@ pnpm add link:/path/to/dsh-bk-dream
 /bk-dream                 # 等价于 /bk-dream status
 /bk-dream status          # 统计、当前会话 backlog/游标、模型路由、后台任务、上次错误
 /bk-dream summarize       # 手动立即总结当前会话（跳过阈值；进行中会提示稍后）
-/bk-dream analyze         # 扫描近期会话，生成工作模式报告（落盘 reports/）
+/bk-dream analyze         # 扫描近期会话生成报告（右侧 Dream 面板看进度与全文）
+/bk-dream report          # 在对话里查看最新报告全文（report list 列出全部）
 /bk-dream reject <id前缀|标题关键词> [理由]   # 显式否决一条建议（终态，不再重提）
 /bk-dream on | off        # 开关自动总结（写入 <dreamDir>/config.json，立即生效）
 /bk-dream help            # 帮助文本
@@ -244,7 +251,7 @@ summarizer: deepseek-official/deepseek-flash
 ## 开发
 
 ```bash
-npm test          # = node --test tests/*.test.mjs，当前 66 个用例全绿；零依赖，无需 npm install
+npm test          # = node --test tests/*.test.mjs，当前 85 个用例全绿；零依赖，无需 npm install
 npm run test:watch
 ```
 
@@ -270,7 +277,8 @@ dsh-bk-dream/
 │   ├── ledger.js             # 建议账本状态机（默认否决/终态/分层注入）
 │   └── analyze/              # 分析管线：scanner/parser/facets/aggregate/landing/
 │                             #             review/advisor/dream/report + index 编排
-├── tests/                    # node:test（66 个用例）
+├── client.js                 # 右侧 Dream 面板（浏览器半边，手写 JS）
+├── tests/                    # node:test（85 个用例）
 ```
 
 设计约束：所有 DSH 触点集中在 `session-source.js`（会话读取/路由）、`llm.js`（模型调用）、`commands.js`（命令注册）、`summarize.js`（事件订阅）四处；`serialize.js`、`storage.js` 等纯函数/文件层不含任何 `ctx.*`，升级 DSH 时优先改前四处。

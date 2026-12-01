@@ -3,6 +3,22 @@
 本文件格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.2.0] - 2026-12-01
+
+体验版本：分析报告与进度直接进 Web UI，不再需要翻文件。
+
+### Added
+
+- **右侧 Dream 面板**（`client.js`，右侧 Sidebar 引导页「Dream 报告」）：顶部统计条、分析进行中的 spinner + 脉冲进度条 + 阶段文案 + 已耗时；报告全文（轻量 markdown 渲染）与报告选择器；最近摘录列表与全文查看；刷新按钮。只读，数据来自本机 HTTP API。
+- **`/bk-dream report [文件|latest|list]`**：在对话中直接输出最新/指定报告全文，作为面板之外的兜底入口。
+- **分析进度上报**：analyze 管线在 scan/parse/facets/aggregate/review/advisor/dream/report 各阶段更新进度，供面板实时展示。
+- **HTTP API**（`lib/api.js`，Web 宿主可用时挂载）：`GET /bk-dream/api/status|report|excerpt`，只读、仅接受目录内 `*.md` 文件名（防路径穿越）。
+
+### Changed
+
+- `/bk-dream analyze` 完成后会提示「右侧 Dream 面板查看完整报告 / `/bk-dream report` 查看全文」。
+- 测试 66 → 85（新增 API 5 例、client 面板 14 例）。
+
 ## [0.1.0] - 2026-12-01
 
 首个公开版本：核心总结（P1）+ 工作模式分析（P2）。零运行时依赖、无构建，纯 ESM。
