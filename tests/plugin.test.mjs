@@ -114,8 +114,8 @@ test('below-threshold turns do not call the model', async () => {
 test('commands: status reports state, off persists the overlay', async () => {
   const { root, session, fake } = setup()
   try {
-    const command = fake.commands.find((definition) => definition.name === 'bk_dream')
-    assert.ok(command, 'bk_dream command is registered')
+    const command = fake.commands.find((definition) => definition.name === 'bk-dream')
+    assert.ok(command, 'bk-dream command is registered')
 
     const status = await command.handler({ agent: { session }, rawInput: 'status' })
     assert.equal(status.kind, 'success')

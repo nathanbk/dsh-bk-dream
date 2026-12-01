@@ -14,14 +14,14 @@ While you work, `dsh-bk-dream` turns long conversations into short, durable exce
 dsh plugin --profile web add github:nathanbk/dsh-bk-dream
 
 # 2) 确认插件已加载
-/bk_dream status
+/bk-dream status
 
 # 3) 启动一次工作模式分析（扫描最近 30 个会话，报告写入 ~/.dsh/dream/reports/）
-/bk_dream analyze
+/bk-dream analyze
 ```
 
 - 自动总结不用启动：会话累计约 10k tokens 后，后台自动生成摘录（`~/.dsh/dream/sessions/`）。
-- 想立即总结当前会话：`/bk_dream summarize`。
+- 想立即总结当前会话：`/bk-dream summarize`。
 - 分析是低频命令，产出 3–6 条建议；建议一个周期不落实会自动否决，不重复打扰。
 
 ## 是什么
@@ -30,20 +30,20 @@ DSH 会话是事件日志，长对话很快会超出上下文预算；窗口一�
 
 dsh-bk-dream 在后台做一件事：**会话过阈值 → 读会话快照 → 一次独立的辅助模型调用 → 落一份三段式摘录**（`## 输入` / `## 输出` / `## 洞察`）。所有结果都在你自己的磁盘上，摘录是纯 Markdown + frontmatter，便于检索、备份与迁移。
 
-在 P2 里，它还会扫描近期会话，生成工作模式报告与建议账本（`/bk_dream analyze`、`/bk_dream reject`）：报告分「概览 / 关于你 / 偏见雷达 / 碰撞 / 上次建议回顾 / 建议」，建议一个周期不落实就静默否决（`rejected` 终态，不再重提），落点快照（AGENTS.md / skills）用来判断建议是否已经落实或属于冗余。
+在 P2 里，它还会扫描近期会话，生成工作模式报告与建议账本（`/bk-dream analyze`、`/bk-dream reject`）：报告分「概览 / 关于你 / 偏见雷达 / 碰撞 / 上次建议回顾 / 建议」，建议一个周期不落实就静默否决（`rejected` 终态，不再重提），落点快照（AGENTS.md / skills）用来判断建议是否已经落实或属于冗余。
 
 ## 特性
 
 | 能力 | 状态 | 说明 |
 |---|---|---|
 | 自动总结 | ✅ 已实现（P1） | 每轮 `turn/end` 后按内存累计估算判断阈值（默认 10,000 tokens），达阈值后后台异步总结；不 await、不阻塞回合 |
-| 手动总结 | ✅ 已实现（P1） | `/bk_dream summarize` 跳过阈值立即总结当前会话 |
-| 统计与开关 | ✅ 已实现（P1） | `/bk_dream status`、`/bk_dream on`、`/bk_dream off` |
+| 手动总结 | ✅ 已实现（P1） | `/bk-dream summarize` 跳过阈值立即总结当前会话 |
+| 统计与开关 | ✅ 已实现（P1） | `/bk-dream status`、`/bk-dream on`、`/bk-dream off` |
 | 摘录落盘 | ✅ 已实现（P1） | YAML frontmatter + 三段正文，原子写入 |
 | 配置 | ✅ 已实现（P1） | profile patch 的 `config` + 可选 `~/.dsh/dream/config.json` 运行时覆盖；非法值被丢弃/夹取并记日志 |
 | 隐私裁剪 | ✅ 已实现（P1） | 工具结果截断、工具参数截断、reasoning 占位、非文本块忽略、跳过注入型用户消息 |
-| 工作模式分析报告 | ✅ 已实现（P2） | `/bk_dream analyze` 扫描近期会话，生成报告并落盘 `reports/`；任一 LLM 阶段失败只降级为报告里的「本轮异常」 |
-| 建议账本 / 默认否决 / reject | ✅ 已实现（P2） | 建议 `pending → resolved / rejected`；一个周期未落实自动 `rejected`（终态）且不再重提；`/bk_dream reject` 可显式否决 |
+| 工作模式分析报告 | ✅ 已实现（P2） | `/bk-dream analyze` 扫描近期会话，生成报告并落盘 `reports/`；任一 LLM 阶段失败只降级为报告里的「本轮异常」 |
+| 建议账本 / 默认否决 / reject | ✅ 已实现（P2） | 建议 `pending → resolved / rejected`；一个周期未落实自动 `rejected`（终态）且不再重提；`/bk-dream reject` 可显式否决 |
 | Web 面板 | ❌ 不在 v1 范围 | 命令输出为纯文本；长内容落盘后返回路径 |
 
 **明确不做**：向会话日志写插件事件、自己解压 `session*.jsonl.zstd`、后台 cron 定时扫描、把报告注入对话上下文、v1 提供客户端 UI。
@@ -98,13 +98,13 @@ pnpm add link:/path/to/dsh-bk-dream
 ## 命令
 
 ```
-/bk_dream                 # 等价于 /bk_dream status
-/bk_dream status          # 统计、当前会话 backlog/游标、模型路由、后台任务、上次错误
-/bk_dream summarize       # 手动立即总结当前会话（跳过阈值；进行中会提示稍后）
-/bk_dream analyze         # 扫描近期会话，生成工作模式报告（落盘 reports/）
-/bk_dream reject <id前缀|标题关键词> [理由]   # 显式否决一条建议（终态，不再重提）
-/bk_dream on | off        # 开关自动总结（写入 <dreamDir>/config.json，立即生效）
-/bk_dream help            # 帮助文本
+/bk-dream                 # 等价于 /bk-dream status
+/bk-dream status          # 统计、当前会话 backlog/游标、模型路由、后台任务、上次错误
+/bk-dream summarize       # 手动立即总结当前会话（跳过阈值；进行中会提示稍后）
+/bk-dream analyze         # 扫描近期会话，生成工作模式报告（落盘 reports/）
+/bk-dream reject <id前缀|标题关键词> [理由]   # 显式否决一条建议（终态，不再重提）
+/bk-dream on | off        # 开关自动总结（写入 <dreamDir>/config.json，立即生效）
+/bk-dream help            # 帮助文本
 ```
 
 `status` 会显示：已总结次数、累计估算 tokens、上次总结/分析时间、自动总结开关与阈值、数据目录、已覆盖会话数及「适合 analyze」的提示、当前会话 backlog 与游标、总结所用模型路由、后台任务是否进行中、最近一次错误。
@@ -113,7 +113,7 @@ pnpm add link:/path/to/dsh-bk-dream
 
 ## 分析与建议账本（P2）
 
-`/bk_dream analyze` 的管线：
+`/bk-dream analyze` 的管线：
 
 **扫描**（近期 `maxSessions` 个会话，默认 30；排除子会话与空壳）→ **解析**（每会话的工具使用、错误分类、修改文件、git commit、真实 token usage、首条 prompt）→ **facets**（有摘录的会话直接复用 dream 摘录，零 LLM 成本；无摘录的会话可选 LLM 提取元数据，`maxFacets=0` 可关闭）→ **聚合**（反复修改同一文件 ≥3 次、短会话、错误分类等摩擦信号）→ **回顾**上一轮建议 → **生成** 3–6 条四类建议（规则 / Skill / MCP·Hook / 工作流）→ **落点快照** → **画像**（关于你 / 偏见雷达 / 碰撞）→ **报告落盘**。
 
@@ -122,7 +122,7 @@ pnpm add link:/path/to/dsh-bk-dream
 ```
 pending ──本轮回顾──┬─ resolved（已落实/摩擦消失）→ 终态，永不重提
                     └─ persisted / stale → rejected（默认否决，note 记录原因）→ 终态
-rejected（/bk_dream reject 显式否决，或默认否决）→ 终态
+rejected（/bk-dream reject 显式否决，或默认否决）→ 终态
 ```
 
 - 落点快照写入时机在本轮建议生成**之后**，因此它天然等于「下轮回顾时建议的提议时状态」；下轮用 `提议时快照 vs 当前现状` 的 diff 判断建议是否被落实。
@@ -134,7 +134,7 @@ rejected（/bk_dream reject 显式否决，或默认否决）→ 终态
 
 配置来源优先级（高 → 低）：
 
-1. `<dreamDir>/config.json`（运行时覆盖，`/bk_dream on|off` 写的就是它，可热改后下次读取生效）；
+1. `<dreamDir>/config.json`（运行时覆盖，`/bk-dream on|off` 写的就是它，可热改后下次读取生效）；
 2. profile patch 条目里的 `config`（整体浅替换）；
 3. 内置默认值。
 
@@ -180,7 +180,7 @@ rejected（/bk_dream reject 显式否决，或默认否决）→ 终态
 ├── sessions/YYYY-MM-DD-HHmm-xxxxxx.md   # 摘录（Markdown + frontmatter）
 ├── cursors/<sessionId>.json             # 每会话进度游标 { seq, tokens, file, at }
 ├── stats.json                           # 累计统计
-├── config.json                          # 可选：运行时覆盖（/bk_dream on|off 写入）
+├── config.json                          # 可选：运行时覆盖（/bk-dream on|off 写入）
 ├── logs/dream.log                       # 插件日志（超过 512KB 轮转为 dream.log.1）
 ├── reports/                             # 分析报告
 ├── suggestions.json                     # 建议账本
@@ -235,7 +235,7 @@ summarizer: deepseek-official/deepseek-flash
 | 命令不存在 / 插件未加载 | 设置 → 插件清单页确认 `bk-dream` 行；抓启动 `dsh web` 的终端 stderr。**坏插件不阻断启动**，非 required 行失败只打 stderr 警告，别指望 UI 报错 |
 | 启动失败 | 看终端打印的 `Full diagnostics:` 与 `~/.dsh/logs/startup-*.log` |
 | `status` 显示无可用路由 | 先在该会话发一条消息（产生 `request/header`），或设置 `summarizeModel` |
-| 一直不自动总结 | 检查 `/bk_dream status` 的 backlog 是否达阈值、`passive` 是否被 `/bk_dream off` 打开、是否有 in-flight、是否在失败退避窗口（10 分钟） |
+| 一直不自动总结 | 检查 `/bk-dream status` 的 backlog 是否达阈值、`passive` 是否被 `/bk-dream off` 打开、是否有 in-flight、是否在失败退避窗口（10 分钟） |
 | 改了代码不生效 | 实测：profile 重组不会重新求值已加载模块。必须重启 `dsh web`；想自动监听源码需给 `hmr` 配 `config.root`（配置后也要重启一次） |
 | 想看后台调用细节 | `~/.dsh/dream/logs/dream.log`（轮转文件 `.log.1`）；也可看启动 `dsh web` 的终端 |
 | 数据坏了 | 单文件损坏会自动回默认值；删掉对应文件即可重建，不会影响 DSH 会话 |
@@ -258,7 +258,7 @@ dsh-bk-dream/
 ├── cordis.patch.yml          # bundle 层默认配置（可抄进 profile patch）
 ├── package.json              # type:module，零依赖，dsh.bundle.patch
 ├── lib/
-│   ├── commands.js           # /bk_dream 子命令路由
+│   ├── commands.js           # /bk-dream 子命令路由
 │   ├── config.js             # 默认值 + 归一化 + config.json 覆盖
 │   ├── llm.js                # ctx.llm.stream 封装：工具参数/JSON 回退/重试/超时/用量
 │   ├── paths.js              # DSH home / dreamDir 解析

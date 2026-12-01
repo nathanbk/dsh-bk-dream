@@ -181,7 +181,7 @@ function createHarness(options = {}) {
     maxSessions: 10,
   })
 
-  const command = fake.commands.find((definition) => definition.name === 'bk_dream')
+  const command = fake.commands.find((definition) => definition.name === 'bk-dream')
   const session = makeSession({ id: 'sess-good', cwd: projectDir })
 
   const restore = () => {

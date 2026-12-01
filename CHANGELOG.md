@@ -10,9 +10,9 @@
 ### Added — 核心总结（P1）
 
 - **自动总结**：订阅 `session/event` 的 `turn/end`，按 chars/4 估算累计 token，达 `summarizeAfterTokens`（默认 10,000）后在后台单飞执行；不 await、不阻塞回合、失败不影响主会话。
-- **手动总结**：`/bk_dream summarize`，跳过阈值立即总结当前会话。
-- **命令**：`/bk_dream [status|summarize|analyze|reject|on|off|help]`；`status` 展示累计统计、上次总结/分析、当前会话 backlog 与游标、模型路由、后台任务与最近错误、analyze 到期提示。
-- **自动总结开关**：`/bk_dream on|off` 写入 `<dreamDir>/config.json` 运行时覆盖，立即生效且重启后保留。
+- **手动总结**：`/bk-dream summarize`，跳过阈值立即总结当前会话。
+- **命令**：`/bk-dream [status|summarize|analyze|reject|on|off|help]`；`status` 展示累计统计、上次总结/分析、当前会话 backlog 与游标、模型路由、后台任务与最近错误、analyze 到期提示。
+- **自动总结开关**：`/bk-dream on|off` 写入 `<dreamDir>/config.json` 运行时覆盖，立即生效且重启后保留。
 - **会话读取**：统一走 `ctx.sessionQuery.readSession/listSessions`，支持冷/热会话，由宿主处理 zstd 与迁移；子会话（`origin: subagent`）默认跳过。
 - **后台模型调用**：`ctx.llm.stream` 单次调用 + 一个结构化工具（`bk_dream_summary`）；`tool-call-delta` 优先，文本 JSON 抽取回退；单次重试、超时与卸载/会话销毁取消；用量写入 `stats.json`。
 - **模型路由**：`summarizeModel` 配置 > 会话实时 `requestHeader` > 日志中最后一条 `request/header`；无路由时跳过，不猜 provider。
@@ -25,12 +25,12 @@
 
 ### Added — 工作模式分析（P2）
 
-- **`/bk_dream analyze`**：扫描近期会话（`maxSessions`，默认 30；排除子会话与空壳），解析工具使用/错误分类/修改文件/git commit/真实 token usage/首条 prompt，生成中文报告并落盘 `reports/`。
+- **`/bk-dream analyze`**：扫描近期会话（`maxSessions`，默认 30；排除子会话与空壳），解析工具使用/错误分类/修改文件/git commit/真实 token usage/首条 prompt，生成中文报告并落盘 `reports/`。
 - **报告结构**：概览 / 关于你 / 偏见雷达 / 碰撞 / 上次建议回顾 / 建议，额外含「已否决（含默认否决）」分组与「本轮异常」降级说明。
 - **facets**：有摘录的会话直接复用 dream 摘录（零 LLM 成本）；无摘录会话可选 LLM 元数据提取，受 `maxFacets` 限制（0=禁用）。
 - **聚合与摩擦信号**：同文件反复修改 ≥3 次、短会话（<10 分钟）、工具错误分类（按固定优先级顺序匹配）、top 工具/项目/首条 prompt。
 - **建议账本与默认否决**：`pending → resolved / rejected`；一个周期未落实（`persisted`/`stale`）自动转 `rejected` 终态并记录 note，不再重提；历史注入分层（活跃全文 + 终态最近 20 条一行标题）防止重复提议。
-- **`/bk_dream reject <id前缀|标题关键词> [理由]`**：无参列出可结建议；单命中置 `rejected`；多命中要求更精确。
+- **`/bk-dream reject <id前缀|标题关键词> [理由]`**：无参列出可结建议；单命中置 `rejected`；多命中要求更精确。
 - **落点快照**：采集 `~/.dsh/AGENTS.md`、项目 `AGENTS.md`、用户/项目 skills 目录，写入 `landing-last.md`；下轮用「提议时快照 vs 当前现状」diff 判断建议是否已落实或冗余。
 - **画像 / 偏见 / 碰撞**：`profile.json`，`biases` 追加去重、最多保留 10 条。
 - **降级**：任一 LLM 阶段失败只记录到报告「本轮异常」，账本与旧画像保留；分析单飞，取消/卸载中止在飞任务。
@@ -45,4 +45,4 @@
 - 不做后台定时扫描（DSH 无官方调度 seam），analyze 只由命令触发。
 - fork 会话的继承前缀按「已覆盖」处理，不做逐会话追平（低频）。
 - 已验证 DSH 版本仅 0.2.1-rc.5；`engines.dsh` 与 peerDependencies 刻意留空，升级 DSH 后需自测。
-- `/bk_dream on|off` 的运行时覆盖优先于 profile patch；若想以 patch 为准，需删除 `<dreamDir>/config.json` 中的对应键。
+- `/bk-dream on|off` 的运行时覆盖优先于 profile patch；若想以 patch 为准，需删除 `<dreamDir>/config.json` 中的对应键。
