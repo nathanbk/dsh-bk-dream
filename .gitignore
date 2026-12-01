@@ -6,3 +6,7 @@ coverage/
 *.tgz
 research/
 docs/
+
+# 本地项目知识（bk-note 沉淀，不入库/不上传）
+.claude/
+AGENTS.md
