@@ -276,9 +276,9 @@ window.__ModuleLoader__.load({
   border: 1px solid var(--dshbd-line); border-radius: 7px; background: var(--dshbd-bg-2); }
 .dshbd-meta-item { font-size: 10px; color: var(--dshbd-ink-3); overflow-wrap: anywhere; }
 .dshbd-meta-key { color: var(--dshbd-ink-2); font-weight: 600; margin-right: 3px; }
-.dshbd-excerpts { flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; max-height: 42%;
+.dshbd-excerpts { flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; max-height: 21%;
   border-top: 1px solid var(--dshbd-line); }
-.dshbd-excerpts.is-open { max-height: 62%; }
+.dshbd-excerpts.is-open { max-height: 31%; }
 .dshbd-excerpt-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
   padding: 0 10px 10px; scrollbar-width: thin; }
 .dshbd-excerpt-item { display: flex; flex-direction: column; gap: 2px; width: 100%; margin: 0 0 6px;
