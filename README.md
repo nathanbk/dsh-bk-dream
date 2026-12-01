@@ -282,7 +282,7 @@ dsh-bk-dream/
 
 - 已验证 DSH **0.2.1-rc.5**（该版本事件名/服务签名仍在漂移，升级后请先跑 `npm test` 与一次真实总结）；
 - `package.json` 刻意**不写** `engines.dsh` 与 `@deepseek-ai/dsh-*` peerDependencies，避免被版本门禁拒绝；代价是需要自己跟版本；
-- Node.js ≥ 20（CI 覆盖 20/22/24）；纯 ESM，无构建产物，无运行时依赖。
+- Node.js ≥ 20（本机 Node 24.16 验证）；纯 ESM，无构建产物、无运行时依赖。
 
 ## License
 
