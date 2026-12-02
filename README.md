@@ -1,5 +1,7 @@
 # dsh-bk-dream
 
+[![DSH Market](https://raw.githubusercontent.com/2BingLing/dsh-market/master/assets/readme/badge-listed-zh.svg)](https://dsh.market/)
+
 **Background session summarizer and work-pattern analyst for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).**
 While you work, `dsh-bk-dream` turns long conversations into short, durable excerpts — what you wanted, what was achieved, and what was learned — and keeps them in a local `~/.dsh/dream` directory. It never blocks a turn, never writes to the session log, and never injects anything into your conversation context.
 
